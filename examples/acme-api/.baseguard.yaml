@@ -1,0 +1,9 @@
+# Örnek politika dosyası.
+# `fail_on` CI kapısını belirler; `ignore` kayıtları gerekçe ve son kullanma
+# tarihi zorunlu kılar. Süresi geçen istisna yeni bir bulgu olarak geri döner.
+fail_on: high
+
+ignore:
+  - image: python:3.8-slim
+    reason: "İşçi servisi Q2'de kaldırılacak, geçiş planı #142"
+    expires: 2027-06-30

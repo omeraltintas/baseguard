@@ -1,0 +1,51 @@
+name: "BaseGuard"
+
+description: "Container image risk gate: end-of-life base images, missing tags, stale images, with SARIF output."
+
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  path:
+    description: "Directory to scan, relative to the repository root."
+    required: false
+    default: "."
+  fail-on:
+    description: "Risk level that fails the job: info | low | medium | high | critical."
+    required: false
+    default: "high"
+  sarif-file:
+    description: "Where to write the SARIF report, relative to the repository root."
+    required: false
+    default: "baseguard.sarif"
+
+outputs:
+  sarif:
+    description: "Absolute path of the generated SARIF file."
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install BaseGuard
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        corepack enable
+        pnpm install --frozen-lockfile
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        cd "${{ github.action_path }}"
+        SARIF_PATH="$GITHUB_WORKSPACE/$INPUT_SARIF"
+        echo "sarif=$SARIF_PATH" >> "$GITHUB_OUTPUT"
+        pnpm exec tsx apps/cli/src/index.ts scan "$GITHUB_WORKSPACE/$INPUT_PATH" \
+          --fail-on "$INPUT_FAIL_ON" \
+          --sarif "$SARIF_PATH"

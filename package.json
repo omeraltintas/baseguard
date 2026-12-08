@@ -1,0 +1,21 @@
+{
+  "name": "baseguard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Know which container images are actually risky before they page you.",
+  "scripts": {
+    "scan": "tsx apps/cli/src/index.ts scan",
+    "baseguard": "tsx apps/cli/src/index.ts",
+    "test": "node --import tsx --test \"packages/core/test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

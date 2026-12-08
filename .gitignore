@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.next/
+.turbo/
+.baseguard-cache/
+*.sarif
+.env
+.env.*
+!.env.example
