@@ -1,0 +1,130 @@
+{
+  "root": "example-voting-app",
+  "scannedAt": "2026-12-08T12:37:22.452Z",
+  "summary": {
+    "dockerfiles": 5,
+    "images": 6,
+    "findings": 3,
+    "suppressed": 0,
+    "highest": "high",
+    "byRisk": {
+      "info": 0,
+      "low": 0,
+      "medium": 0,
+      "high": 3,
+      "critical": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "image-risk:node:8.9-slim:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 73,
+      "title": "node:8.9-slim destek dışı",
+      "target": {
+        "file": "result/tests/Dockerfile",
+        "line": 1,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "node:8.9-slim",
+      "reasons": [
+        "node 8 desteği 2019-12-31 tarihinde bitti (2534 gün önce).",
+        "Önerilen hedef: node:26-slim",
+        "İmaj 3209 gündür güncellenmemiş, bakım izi yok."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "node:8.9-slim",
+        "to": "node:26-slim",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "8.9-slim",
+        "digest": null,
+        "lastUpdated": "2018-02-23T22:45:49.156209Z",
+        "isFinal": true,
+        "eol": "2019-12-31",
+        "cycle": "8",
+        "suggestedTag": "26-slim",
+        "suggestedTagVerified": true,
+        "ageDays": 3209
+      }
+    },
+    {
+      "id": "image-risk:node:18-slim:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 72,
+      "title": "node:18-slim destek dışı",
+      "target": {
+        "file": "result/Dockerfile",
+        "line": 1,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "node:18-slim",
+      "reasons": [
+        "node 18 desteği 2025-04-30 tarihinde bitti (587 gün önce).",
+        "Önerilen hedef: node:26-slim"
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "node:18-slim",
+        "to": "node:26-slim",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "18-slim",
+        "digest": "sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e",
+        "lastUpdated": "2025-05-22T09:38:22.491313Z",
+        "isFinal": true,
+        "eol": "2025-04-30",
+        "cycle": "18",
+        "suggestedTag": "26-slim",
+        "suggestedTagVerified": true,
+        "ageDays": 565
+      }
+    },
+    {
+      "id": "image-risk:python:3.9-slim:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 72,
+      "title": "python:3.9-slim destek dışı",
+      "target": {
+        "file": "seed-data/Dockerfile",
+        "line": 1,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "python:3.9-slim",
+      "reasons": [
+        "python 3.9 desteği 2025-10-31 tarihinde bitti (403 gün önce).",
+        "Önerilen hedef: python:3.15-slim"
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "python:3.9-slim",
+        "to": "python:3.15-slim",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "3.9-slim",
+        "digest": "sha256:2d97f6910b16bd338d3060f261f53f144965f755599aab1acda1e13cf1731b1b",
+        "lastUpdated": "2025-11-01T06:09:21.932329Z",
+        "isFinal": true,
+        "eol": "2025-10-31",
+        "cycle": "3.9",
+        "suggestedTag": "3.15-slim",
+        "suggestedTagVerified": true,
+        "ageDays": 402
+      }
+    }
+  ],
+  "notes": [
+    "Docker Hub dışındaki registry atlandı: mcr.microsoft.com/dotnet/runtime",
+    "Docker Hub dışındaki registry atlandı: mcr.microsoft.com/dotnet/sdk"
+  ]
+}

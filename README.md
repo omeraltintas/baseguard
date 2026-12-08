@@ -58,7 +58,7 @@ pnpm baseguard scan . --out rapor.json
 Gerçek API'lere çıkmadan çalıştırmak için testlere bakın:
 
 ```bash
-pnpm test        # 23 test, ağ erişimi yok
+pnpm test        # 24 test, ağ erişimi yok
 pnpm typecheck   # tsc --noEmit
 pnpm build       # apps/cli/dist/index.cjs (tek dosya CLI)
 ```
@@ -116,6 +116,29 @@ Her bulgu bir **gerekçe listesi** taşır. Kullanıcı neden uyarı aldığın�
 - **Build stage riski düşürülür, yok sayılmaz.** `node:16` sadece build'de kullanılıyorsa risk bir kademe düşer ve gerekçede bu yazar. Sıfırlanmaz, çünkü tedarik zinciri hâlâ etkilenir.
 - **Bilgi yoksa not düşülür.** endoflife.date kapsamında olmayan bir ürün sessizce "temiz" sayılmaz; çıktının `notes` bölümünde görünür.
 
+## Gerçek dünya taramaları
+
+Aynı gün, canlı Docker Hub + endoflife.date verisiyle tanınmış repolar tarandı (2026-12-08):
+
+| Repo | Dockerfile | Aktif bulgu | Ne çıktı |
+|---|---:|---:|---|
+| [`dockersamples/example-voting-app`](https://github.com/dockersamples/example-voting-app) | 5 | 3 high | `node:8.9-slim`, `node:18-slim`, `python:3.9-slim` |
+| [`docker/awesome-compose`](https://github.com/docker/awesome-compose) | 35 | 0 | Temiz; sürümsüz alias'lar not olarak kaldı |
+| [`dockersamples/atsea-sample-shop-app`](https://github.com/dockersamples/atsea-sample-shop-app) | 9 | 4 high | Docker Hub'dan silinmiş `java:8` ve `microsoft/*` tag'leri |
+
+```text
+HIGH  node:8.9-slim    result/tests/Dockerfile:1  node 8 desteği 2019-12-31 tarihinde bitti (2534 gün önce).
+      ↳ düzeltme: node:26-slim
+HIGH  node:18-slim     result/Dockerfile:1        node 18 desteği 2025-04-30 tarihinde bitti (587 gün önce).
+      ↳ düzeltme: node:26-slim
+HIGH  python:3.9-slim  seed-data/Dockerfile:1     python 3.9 desteği 2025-10-31 tarihinde bitti (403 gün önce).
+      ↳ düzeltme: python:3.15-slim
+```
+
+`awesome-compose` taraması sırasında `FROM scratch` için gerçek bir yanlış pozitif bulundu: `scratch` Docker'ın boş taban imajıdır, Docker Hub'da aranmaz. Kural düzeltildi ve regresyon testi eklendi.
+
+Tam çıktılar, yöntem ve ham JSON: [`docs/real-world-scans.md`](docs/real-world-scans.md).
+
 ## GitHub Action
 
 ```yaml
@@ -167,7 +190,7 @@ baseguard/
 │  └─ test/                # node:test, ağ erişimi yok
 ├─ apps/cli/               # ince CLI kabuğu + tek dosya build
 ├─ apps/web/               # Next.js statik dashboard (demo + JSON yükleme)
-├─ docs/dashboard.png      # README ekran görüntüsü
+├─ docs/                   # dashboard görüntüsü + gerçek dünya tarama çıktıları
 ├─ examples/acme-api/      # gerçek API'lerle çalışan örnek senaryo
 ├─ action.yml              # composite GitHub Action
 └─ .github/workflows/ci.yml

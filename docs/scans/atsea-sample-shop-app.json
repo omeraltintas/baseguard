@@ -1,0 +1,124 @@
+{
+  "root": "atsea",
+  "scannedAt": "2026-12-08T12:37:27.344Z",
+  "summary": {
+    "dockerfiles": 9,
+    "images": 10,
+    "findings": 4,
+    "suppressed": 0,
+    "highest": "high",
+    "byRisk": {
+      "info": 0,
+      "low": 0,
+      "medium": 0,
+      "high": 4,
+      "critical": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "image-risk:java:8-jdk-alpine:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 72,
+      "title": "java:8-jdk-alpine bulunamadı",
+      "target": {
+        "file": "app/Dockerfile",
+        "line": 14,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "java:8-jdk-alpine",
+      "reasons": [
+        "Docker Hub'da `library/java:8-jdk-alpine` tag'i bulunamadı (silinmiş veya hiç var olmamış).",
+        "Farklı bir tag seç veya imaj referansını düzelt."
+      ],
+      "signals": {
+        "tag": "8-jdk-alpine",
+        "digest": null,
+        "lastUpdated": null,
+        "isFinal": true
+      }
+    },
+    {
+      "id": "image-risk:microsoft/aspnet:windowsservercore-10.0.14393.953:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 72,
+      "title": "microsoft/aspnet:windowsservercore-10.0.14393.953 bulunamadı",
+      "target": {
+        "file": "windows/docker/api/Dockerfile",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "microsoft/aspnet:windowsservercore-10.0.14393.953",
+      "reasons": [
+        "Docker Hub'da `microsoft/aspnet:windowsservercore-10.0.14393.953` tag'i bulunamadı (silinmiş veya hiç var olmamış).",
+        "Farklı bir tag seç veya imaj referansını düzelt."
+      ],
+      "signals": {
+        "tag": "windowsservercore-10.0.14393.953",
+        "digest": null,
+        "lastUpdated": null,
+        "isFinal": true
+      }
+    },
+    {
+      "id": "image-risk:microsoft/mssql-server-windows-express:2016-sp1-windowsservercore-10.0.14393.693:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 72,
+      "title": "microsoft/mssql-server-windows-express:2016-sp1-windowsservercore-10.0.14393.693 bulunamadı",
+      "target": {
+        "file": "windows/docker/database/Dockerfile",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "microsoft/mssql-server-windows-express:2016-sp1-windowsservercore-10.0.14393.693",
+      "reasons": [
+        "Docker Hub'da `microsoft/mssql-server-windows-express:2016-sp1-windowsservercore-10.0.14393.693` tag'i bulunamadı (silinmiş veya hiç var olmamış).",
+        "Farklı bir tag seç veya imaj referansını düzelt."
+      ],
+      "signals": {
+        "tag": "2016-sp1-windowsservercore-10.0.14393.693",
+        "digest": null,
+        "lastUpdated": null,
+        "isFinal": true
+      }
+    },
+    {
+      "id": "image-risk:microsoft/windowsservercore:10.0.14393.953:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 72,
+      "title": "microsoft/windowsservercore:10.0.14393.953 bulunamadı",
+      "target": {
+        "file": "windows/docker/api/Dockerfile.builder",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "microsoft/windowsservercore:10.0.14393.953",
+      "reasons": [
+        "Docker Hub'da `microsoft/windowsservercore:10.0.14393.953` tag'i bulunamadı (silinmiş veya hiç var olmamış).",
+        "Farklı bir tag seç veya imaj referansını düzelt."
+      ],
+      "signals": {
+        "tag": "10.0.14393.953",
+        "digest": null,
+        "lastUpdated": null,
+        "isFinal": true
+      }
+    }
+  ],
+  "notes": [
+    "Tag'den sürüm çıkarılamadı: library/alpine:latest",
+    "Tag'den sürüm çıkarılamadı: library/maven:latest",
+    "Tag'den sürüm çıkarılamadı: library/mysql:latest",
+    "Tag'den sürüm çıkarılamadı: library/nginx:alpine",
+    "Tag'den sürüm çıkarılamadı: library/node:latest",
+    "Tag'den sürüm çıkarılamadı: library/postgres:latest"
+  ]
+}

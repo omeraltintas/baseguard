@@ -1,0 +1,27 @@
+{
+  "root": "awesome-compose",
+  "scannedAt": "2026-12-08T12:37:31.419Z",
+  "summary": {
+    "dockerfiles": 35,
+    "images": 18,
+    "findings": 0,
+    "suppressed": 0,
+    "highest": "info",
+    "byRisk": {
+      "info": 0,
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    }
+  },
+  "findings": [],
+  "notes": [
+    "Docker Hub dışındaki registry atlandı: mcr.microsoft.com/dotnet/aspnet",
+    "Docker Hub dışındaki registry atlandı: mcr.microsoft.com/dotnet/sdk",
+    "Tag'den sürüm çıkarılamadı: library/debian:trixie-slim",
+    "Tag'den sürüm çıkarılamadı: library/nginx:alpine",
+    "Tag'den sürüm çıkarılamadı: library/node:lts-slim",
+    "`scratch` özel boş imaj olduğu için atlandı."
+  ]
+}
