@@ -132,6 +132,15 @@ export async function evaluateDockerfile(
       continue;
     }
 
+    // `scratch` is Docker's empty base image, not a Docker Hub repository.
+    if (
+      stage.base.repository === "scratch" ||
+      stage.base.repository === "library/scratch"
+    ) {
+      notes.add("`scratch` özel boş imaj olduğu için atlandı.");
+      continue;
+    }
+
     if (stage.base.registry !== "docker.io") {
       notes.add(
         `Docker Hub dışındaki registry atlandı: ${stage.base.registry}/${stage.base.repository}`,

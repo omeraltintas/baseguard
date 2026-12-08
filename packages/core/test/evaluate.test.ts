@@ -72,6 +72,18 @@ test("EOL bilgisi olmayan ürün sessizce atlanmaz, not düşülür", async () =
   assert.ok(notes.some((note) => note.includes("Docker Hub dışındaki registry atlandı")));
 });
 
+test("scratch özel imajı tag kontrolünden muaf tutulur", async () => {
+  const report = parseDockerfile("FROM scratch\n", "Dockerfile");
+  const { findings, notes } = await evaluateDockerfile(
+    report,
+    fakeSources({ tags: {}, cycles: {} }),
+    NOW,
+  );
+
+  assert.equal(findings.length, 0);
+  assert.ok(notes.some((note) => note.includes("scratch")));
+});
+
 test("major-only tag, minor döngülerle eşleşir (redis:5 → 5.0)", async () => {
   const report = parseDockerfile("FROM redis:5-alpine\n");
   const { findings } = await evaluateDockerfile(
