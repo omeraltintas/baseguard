@@ -1,6 +1,6 @@
 {
   "root": "examples/acme-api",
-  "scannedAt": "2026-12-08T11:47:21.501Z",
+  "scannedAt": "2026-12-08T12:46:32.263Z",
   "summary": {
     "dockerfiles": 7,
     "images": 8,
@@ -38,7 +38,7 @@
         "type": "image-bump",
         "from": "nginx:1.21-alpine",
         "to": "nginx:1.31-alpine",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "1.21-alpine",
@@ -74,7 +74,7 @@
         "type": "image-bump",
         "from": "postgres:11-alpine",
         "to": "postgres:19-alpine",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "11-alpine",
@@ -104,13 +104,13 @@
       "reasons": [
         "redis 5.0 desteği 2022-04-27 tarihinde bitti (1686 gün önce).",
         "Önerilen hedef: redis:8.12-alpine",
-        "İmaj 1486 gündür güncellenmemiş, bakım izi yok."
+        "İmaj 1487 gündür güncellenmemiş, bakım izi yok."
       ],
       "fix": {
         "type": "image-bump",
         "from": "redis:5-alpine",
         "to": "redis:8.12-alpine",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "5-alpine",
@@ -121,7 +121,7 @@
         "cycle": "5.0",
         "suggestedTag": "8.12-alpine",
         "suggestedTagVerified": true,
-        "ageDays": 1486
+        "ageDays": 1487
       }
     },
     {
@@ -147,7 +147,7 @@
         "type": "image-bump",
         "from": "golang:1.19-alpine",
         "to": "golang:1.27-alpine",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "1.19-alpine",
@@ -184,7 +184,7 @@
         "type": "image-bump",
         "from": "node:16-alpine",
         "to": "node:26-alpine",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "16-alpine",
@@ -235,13 +235,13 @@
       "reasons": [
         "python 3.8 desteği 2024-10-07 tarihinde bitti (792 gün önce).",
         "Önerilen hedef: python:3.15-slim",
-        "İmaj 800 gündür güncellenmemiş."
+        "İmaj 801 gündür güncellenmemiş."
       ],
       "fix": {
         "type": "image-bump",
         "from": "python:3.8-slim",
         "to": "python:3.15-slim",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "3.8-slim",
@@ -252,7 +252,7 @@
         "cycle": "3.8",
         "suggestedTag": "3.15-slim",
         "suggestedTagVerified": true,
-        "ageDays": 800
+        "ageDays": 801
       },
       "suppressed": {
         "reason": "İşçi servisi Q2'de kaldırılacak, geçiş planı #142",

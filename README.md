@@ -62,7 +62,7 @@ pnpm baseguard scan . --out rapor.json
 Gerçek API'lere çıkmadan çalıştırmak için testlere bakın:
 
 ```bash
-pnpm test        # 24 test, ağ erişimi yok
+pnpm test        # 25 test, ağ erişimi yok
 pnpm typecheck   # tsc --noEmit
 pnpm build       # apps/cli/dist/index.cjs (tek dosya CLI)
 ```
@@ -114,7 +114,7 @@ Her bulgu bir **gerekçe listesi** taşır. Kullanıcı neden uyarı aldığın�
 
 ### Tasarım kararları
 
-- **Tag listesinin ilk 100'üne bakılmaz.** Popüler bir imajın son 100 tag'i eski bir tag'in varlığı hakkında hiçbir şey söylemez. Varlık kontrolü doğrudan tag endpoint'i ile yapılır; liste yalnızca önerilen sürümü doğrulamak için tembel yüklenir.
+- **Tag listesinin ilk 100'üne bakılmaz.** Popüler bir imajın son 100 tag'i eski bir tag'in varlığı hakkında hiçbir şey söylemez. Hem varlık kontrolü hem de önerilen hedefin doğrulaması doğrudan tag endpoint'i ile yapılır.
 - **Ağ kaynakları arayüz arkasında.** `TagSource` ve `EolSource` enjekte edilir; testler sahte kaynakla çalışır. Yarın GitLab registry veya KEV eklemek yeni bir adapter demek.
 - **Bulgu kimliği satır numarasından bağımsız.** `image-risk:node:16-alpine:runtime` gibi sabit bir kimlik, kod taşındığında istisnaların bozulmasını engeller.
 - **Build stage riski düşürülür, yok sayılmaz.** `node:16` sadece build'de kullanılıyorsa risk bir kademe düşer ve gerekçede bu yazar. Sıfırlanmaz, çünkü tedarik zinciri hâlâ etkilenir.

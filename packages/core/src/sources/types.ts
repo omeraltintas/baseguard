@@ -22,11 +22,6 @@ export interface EolCycle {
 
 export interface TagSource {
   resolve(registry: string, repository: string, tag: string): Promise<TagResolution>;
-  /**
-   * Optional: used only to validate a suggested upgrade target. Implementations
-   * that cannot list tags still work; the suggestion is marked unverified.
-   */
-  listTags?(registry: string, repository: string): Promise<string[]>;
 }
 
 export interface EolSource {

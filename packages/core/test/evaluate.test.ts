@@ -19,9 +19,32 @@ test("EOL imaj yüksek risk alır ve desteklenen sürüme yükseltme önerir", a
   assert.ok(finding);
   assert.equal(finding.risk, "high");
   assert.equal(finding.fix?.to, "node:24-alpine");
+  assert.equal(finding.fix?.note, "Hedef tag Docker Hub'da mevcut.");
   assert.ok(finding.reasons.some((reason) => reason.includes("desteği")));
   assert.equal(finding.target.file, "api/Dockerfile");
   assert.equal(finding.target.isFinal, true);
+});
+
+test("önerilen tag yoksa düzeltme doğrulanamadı olarak işaretlenir", async () => {
+  const report = parseDockerfile("FROM node:16-alpine\n");
+  const { findings } = await evaluateDockerfile(
+    report,
+    fakeSources({
+      tags: {
+        "library/node:16-alpine": {
+          exists: true,
+          digest: "sha256:16",
+          lastUpdated: "2025-12-20T00:00:00.000Z",
+          tags: ["16-alpine"],
+        },
+      },
+      cycles: nodeEol,
+    }),
+    NOW,
+  );
+
+  assert.equal(findings[0]?.fix?.to, "node:24-alpine");
+  assert.ok(findings[0]?.fix?.note.includes("doğrulanamadı"));
 });
 
 test("build aşamasındaki EOL imaj bir kademe düşürülür", async () => {

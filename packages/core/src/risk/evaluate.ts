@@ -235,16 +235,21 @@ export async function evaluateDockerfile(
         const suffix = stage.base.tag.replace(/^\d+(?:\.\d+)*/, "");
         const suggestedTag = `${targetCycle.cycle}${suffix}`;
 
-        let availableTags = resolution.tags;
-        if (availableTags.length === 0 && sources.tags.listTags) {
+        // Verify the target directly. Listing recent tags is unreliable for
+        // large repositories, where the exact tag may be far beyond page one.
+        let known = resolution.tags.includes(suggestedTag);
+        if (!known) {
           try {
-            availableTags = await sources.tags.listTags(stage.base.registry, stage.base.repository);
+            const target = await sources.tags.resolve(
+              stage.base.registry,
+              stage.base.repository,
+              suggestedTag,
+            );
+            known = target.exists;
           } catch {
-            availableTags = [];
+            known = false;
           }
         }
-
-        const known = availableTags.includes(suggestedTag);
         signals.suggestedTag = suggestedTag;
         signals.suggestedTagVerified = known;
 
@@ -290,7 +295,7 @@ export async function evaluateDockerfile(
         reasons,
         image: stage.base.raw,
         signals,
-        fix: buildFix(stage, resolution.tags, signals),
+        fix: buildFix(stage, signals),
       }),
     );
   }
@@ -309,7 +314,6 @@ function supportedCycles(cycles: EolCycle[], now: Date): EolCycle[] {
 
 function buildFix(
   stage: DockerfileStage,
-  availableTags: string[],
   signals: Record<string, unknown>,
 ): Finding["fix"] | undefined {
   const suggestedTag = signals.suggestedTag;
@@ -319,9 +323,10 @@ function buildFix(
     type: "image-bump",
     from: stage.base.raw,
     to: `${repository}:${suggestedTag}`,
-    note: availableTags.includes(suggestedTag)
-      ? "Hedef tag Docker Hub'da mevcut."
-      : "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et.",
+    note:
+      signals.suggestedTagVerified === true
+        ? "Hedef tag Docker Hub'da mevcut."
+        : "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et.",
   };
 }
 

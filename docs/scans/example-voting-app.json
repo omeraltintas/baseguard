@@ -1,6 +1,6 @@
 {
   "root": "example-voting-app",
-  "scannedAt": "2026-12-08T12:37:22.452Z",
+  "scannedAt": "2026-12-08T12:46:47.900Z",
   "summary": {
     "dockerfiles": 5,
     "images": 6,
@@ -38,7 +38,7 @@
         "type": "image-bump",
         "from": "node:8.9-slim",
         "to": "node:26-slim",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "8.9-slim",
@@ -73,7 +73,7 @@
         "type": "image-bump",
         "from": "node:18-slim",
         "to": "node:26-slim",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "18-slim",
@@ -108,7 +108,7 @@
         "type": "image-bump",
         "from": "python:3.9-slim",
         "to": "python:3.15-slim",
-        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+        "note": "Hedef tag Docker Hub'da mevcut."
       },
       "signals": {
         "tag": "3.9-slim",
