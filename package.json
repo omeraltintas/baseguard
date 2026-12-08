@@ -7,6 +7,10 @@
   "scripts": {
     "scan": "tsx apps/cli/src/index.ts scan",
     "baseguard": "tsx apps/cli/src/index.ts",
+    "demo:data": "tsx apps/cli/src/index.ts scan examples/acme-api --out apps/web/data/demo-scan.json --fail-on critical --no-color",
+    "web:dev": "pnpm --filter @baseguard/web dev",
+    "web:build": "pnpm --filter @baseguard/web build",
+    "build": "pnpm --filter @baseguard/cli build",
     "test": "node --import tsx --test \"packages/core/test/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json"
   },

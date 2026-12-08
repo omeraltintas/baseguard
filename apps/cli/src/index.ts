@@ -24,6 +24,7 @@ Kullanım:
 
 Seçenekler:
   --json               Sonucu JSON olarak yazdır (tablo yerine)
+  --out <dosya>        JSON raporunu dosyaya yaz (dashboard için)
   --sarif <dosya>      SARIF 2.1.0 çıktısı yaz (GitHub Code Scanning)
   --fail-on <seviye>   CI eşiği: info | low | medium | high | critical
   --policy <dosya>     Politika dosyası (varsayılan: .baseguard.yaml)
@@ -34,6 +35,7 @@ Seçenekler:
 Örnekler:
   baseguard scan .
   baseguard scan examples --fail-on high
+  baseguard scan . --out report.json --json
   baseguard scan . --sarif baseguard.sarif --json
 
 Çıkış kodu:
@@ -73,6 +75,7 @@ async function main(): Promise<number> {
     allowPositionals: true,
     options: {
       json: { type: "boolean", default: false },
+      out: { type: "string" },
       sarif: { type: "string" },
       "fail-on": { type: "string" },
       policy: { type: "string" },
@@ -97,12 +100,13 @@ async function main(): Promise<number> {
     return 2;
   }
 
-  const root = resolve(positionals[1] ?? ".");
+  const target = positionals[1] ?? ".";
+  const root = resolve(target);
   const policy = await loadPolicy(values.policy, root);
   const failOn = parseRisk(values["fail-on"]) ?? policy?.failOn ?? "high";
 
   const result = await scan({
-    root,
+    root: target,
     ...(policy ? { policy } : {}),
   });
 
@@ -112,6 +116,12 @@ async function main(): Promise<number> {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   } else {
     process.stdout.write(`${formatTable(result, { color })}\n`);
+  }
+
+  if (values.out) {
+    const outPath = resolve(values.out);
+    await writeFile(outPath, `${JSON.stringify(result, null, 2)}\n`, "utf8");
+    process.stderr.write(`JSON raporu yazıldı: ${outPath}\n`);
   }
 
   if (values.sarif) {

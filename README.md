@@ -30,6 +30,7 @@ BaseGuard üç soruyu yanıtlar:
 - `.baseguard.yaml` ile eşik ve **son kullanma tarihli** istisna yönetimi.
 - Çıktı: tablo, JSON, SARIF 2.1.0 (GitHub Code Scanning).
 - CI kapısı: `--fail-on high` ile pipeline'ı kırar.
+- Statik dashboard: risk dağılımı, bulgu kartları, destek bitişleri ve JSON yükleme.
 - Ağ ve zaman enjekte edilebilir olduğu için testler tamamen deterministik.
 
 ## Hızlı başlangıç
@@ -39,10 +40,25 @@ pnpm install
 pnpm baseguard scan examples/acme-api
 ```
 
+Dashboard:
+
+```bash
+pnpm web:dev      # http://localhost:3000
+pnpm web:build    # apps/web/out (statik export)
+```
+
+![BaseGuard dashboard](docs/dashboard.png)
+
+Demo verisi gömülü gelir; kendi taramanı görmek için `--out` ile JSON üretip sayfaya sürükle:
+
+```bash
+pnpm baseguard scan . --out rapor.json
+```
+
 Gerçek API'lere çıkmadan çalıştırmak için testlere bakın:
 
 ```bash
-pnpm test        # 22 test, ağ erişimi yok
+pnpm test        # 23 test, ağ erişimi yok
 pnpm typecheck   # tsc --noEmit
 pnpm build       # apps/cli/dist/index.cjs (tek dosya CLI)
 ```
@@ -139,7 +155,7 @@ jobs:
 - [x] **v0.1** CLI: Dockerfile parse, Docker Hub + EOL, risk modeli, politika, JSON/SARIF
 - [ ] **v0.2** GitHub Action: PR'larda SARIF yorumu, KEV/EPSS ile CVE önceliklendirme, `package-lock.json` taraması
 - [ ] **v0.3** Düzeltme PR'ı: base imaj bump + idempotent branch/PR yönetimi
-- [ ] **v0.4** Dashboard: envanter, EOL takvimi, trend, "en çok riski en az eforla azaltan düzeltme"
+- [x] **v0.4** Dashboard: statik demo, risk dağılımı, destek bitişleri, JSON yükleme
 - [ ] **v1.0** Terraform + K8s deploy, Prometheus/Grafana, public status page
 
 ## Repo yapısı
@@ -150,6 +166,8 @@ baseguard/
 │  ├─ src/
 │  └─ test/                # node:test, ağ erişimi yok
 ├─ apps/cli/               # ince CLI kabuğu + tek dosya build
+├─ apps/web/               # Next.js statik dashboard (demo + JSON yükleme)
+├─ docs/dashboard.png      # README ekran görüntüsü
 ├─ examples/acme-api/      # gerçek API'lerle çalışan örnek senaryo
 ├─ action.yml              # composite GitHub Action
 └─ .github/workflows/ci.yml

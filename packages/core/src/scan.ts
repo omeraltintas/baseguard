@@ -79,7 +79,8 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
   };
 
   return {
-    root,
+    // Keep the caller's path so JSON reports stay portable across machines.
+    root: options.root,
     scannedAt: now.toISOString(),
     summary,
     findings,

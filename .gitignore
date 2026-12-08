@@ -3,6 +3,7 @@ dist/
 coverage/
 .next/
 .turbo/
+out/
 .baseguard-cache/
 *.sarif
 .env

@@ -1,0 +1,267 @@
+{
+  "root": "examples/acme-api",
+  "scannedAt": "2026-12-08T11:47:21.501Z",
+  "summary": {
+    "dockerfiles": 7,
+    "images": 8,
+    "findings": 6,
+    "suppressed": 1,
+    "highest": "high",
+    "byRisk": {
+      "info": 0,
+      "low": 1,
+      "medium": 2,
+      "high": 3,
+      "critical": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "image-risk:nginx:1.21-alpine:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 73,
+      "title": "nginx:1.21-alpine destek dışı",
+      "target": {
+        "file": "Dockerfile",
+        "line": 12,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "nginx:1.21-alpine",
+      "reasons": [
+        "nginx 1.21 desteği 2022-06-21 tarihinde bitti (1631 gün önce).",
+        "Önerilen hedef: nginx:1.31-alpine",
+        "İmaj 1665 gündür güncellenmemiş, bakım izi yok."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "nginx:1.21-alpine",
+        "to": "nginx:1.31-alpine",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "1.21-alpine",
+        "digest": null,
+        "lastUpdated": "2022-05-17T23:37:02.384681Z",
+        "isFinal": true,
+        "eol": "2022-06-21",
+        "cycle": "1.21",
+        "suggestedTag": "1.31-alpine",
+        "suggestedTagVerified": true,
+        "ageDays": 1665
+      }
+    },
+    {
+      "id": "image-risk:postgres:11-alpine:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 73,
+      "title": "postgres:11-alpine destek dışı",
+      "target": {
+        "file": "db/Dockerfile",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "postgres:11-alpine",
+      "reasons": [
+        "postgresql 11 desteği 2023-11-09 tarihinde bitti (1125 gün önce).",
+        "Önerilen hedef: postgres:19-alpine",
+        "İmaj 1095 gündür güncellenmemiş."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "postgres:11-alpine",
+        "to": "postgres:19-alpine",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "11-alpine",
+        "digest": "sha256:ea50b9fd617b66c9135816a4536cf6e0697d4eea7014a7194479c95f6edd5ef9",
+        "lastUpdated": "2023-12-09T09:20:25.244789Z",
+        "isFinal": true,
+        "eol": "2023-11-09",
+        "cycle": "11",
+        "suggestedTag": "19-alpine",
+        "suggestedTagVerified": true,
+        "ageDays": 1095
+      }
+    },
+    {
+      "id": "image-risk:redis:5-alpine:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 73,
+      "title": "redis:5-alpine destek dışı",
+      "target": {
+        "file": "cache/Dockerfile",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "redis:5-alpine",
+      "reasons": [
+        "redis 5.0 desteği 2022-04-27 tarihinde bitti (1686 gün önce).",
+        "Önerilen hedef: redis:8.12-alpine",
+        "İmaj 1486 gündür güncellenmemiş, bakım izi yok."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "redis:5-alpine",
+        "to": "redis:8.12-alpine",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "5-alpine",
+        "digest": "sha256:1a3c609295332f1ce603948142a132656c92a08149d7096e203058533c415b8c",
+        "lastUpdated": "2022-11-12T11:59:31.296206Z",
+        "isFinal": true,
+        "eol": "2022-04-27",
+        "cycle": "5.0",
+        "suggestedTag": "8.12-alpine",
+        "suggestedTagVerified": true,
+        "ageDays": 1486
+      }
+    },
+    {
+      "id": "image-risk:golang:1.19-alpine:build",
+      "kind": "image-risk",
+      "risk": "medium",
+      "score": 44,
+      "title": "golang:1.19-alpine destek dışı",
+      "target": {
+        "file": "edge/Dockerfile",
+        "line": 2,
+        "stage": "build",
+        "isFinal": false
+      },
+      "image": "golang:1.19-alpine",
+      "reasons": [
+        "go 1.19 desteği 2023-09-06 tarihinde bitti (1189 gün önce).",
+        "Önerilen hedef: golang:1.27-alpine",
+        "İmaj 1186 gündür güncellenmemiş.",
+        "Yalnızca build aşamasında kullanılıyor, runtime riski daha düşük."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "golang:1.19-alpine",
+        "to": "golang:1.27-alpine",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "1.19-alpine",
+        "digest": "sha256:0ec0646e208ea58e5d29e558e39f2e59fccf39b7bda306cb53bbaff91919eca5",
+        "lastUpdated": "2023-09-08T21:16:50.547342Z",
+        "isFinal": false,
+        "eol": "2023-09-06",
+        "cycle": "1.19",
+        "suggestedTag": "1.27-alpine",
+        "suggestedTagVerified": true,
+        "ageDays": 1186
+      }
+    },
+    {
+      "id": "image-risk:node:16-alpine:build",
+      "kind": "image-risk",
+      "risk": "medium",
+      "score": 44,
+      "title": "node:16-alpine destek dışı",
+      "target": {
+        "file": "Dockerfile",
+        "line": 5,
+        "stage": "build",
+        "isFinal": false
+      },
+      "image": "node:16-alpine",
+      "reasons": [
+        "node 16 desteği 2023-09-11 tarihinde bitti (1184 gün önce).",
+        "Önerilen hedef: node:26-alpine",
+        "İmaj 1215 gündür güncellenmemiş.",
+        "Yalnızca build aşamasında kullanılıyor, runtime riski daha düşük."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "node:16-alpine",
+        "to": "node:26-alpine",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "16-alpine",
+        "digest": "sha256:a1f9d027912b58a7c75be7716c97cfbc6d3099f3a97ed84aa490be9dee20e787",
+        "lastUpdated": "2023-08-11T01:14:36.26623Z",
+        "isFinal": false,
+        "eol": "2023-09-11",
+        "cycle": "16",
+        "suggestedTag": "26-alpine",
+        "suggestedTagVerified": true,
+        "ageDays": 1215
+      }
+    },
+    {
+      "id": "unresolved:node:${NODE_VERSION}-alpine",
+      "kind": "unresolved",
+      "risk": "low",
+      "score": 15,
+      "title": "Çözümlenemeyen imaj: node:${NODE_VERSION}-alpine",
+      "target": {
+        "file": "legacy/Dockerfile",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": null,
+      "reasons": [
+        "Build argümanı çözülemedi, bu imaj değerlendirilemedi.",
+        "ARG tanımına varsayılan değer ekle veya taramada değeri sağla."
+      ],
+      "signals": {
+        "raw": "node:${NODE_VERSION}-alpine"
+      }
+    },
+    {
+      "id": "image-risk:python:3.8-slim:runtime",
+      "kind": "image-risk",
+      "risk": "high",
+      "score": 73,
+      "title": "python:3.8-slim destek dışı",
+      "target": {
+        "file": "workers/Dockerfile",
+        "line": 2,
+        "stage": "final",
+        "isFinal": true
+      },
+      "image": "python:3.8-slim",
+      "reasons": [
+        "python 3.8 desteği 2024-10-07 tarihinde bitti (792 gün önce).",
+        "Önerilen hedef: python:3.15-slim",
+        "İmaj 800 gündür güncellenmemiş."
+      ],
+      "fix": {
+        "type": "image-bump",
+        "from": "python:3.8-slim",
+        "to": "python:3.15-slim",
+        "note": "Hedef tag Docker Hub'da doğrulanamadı, elle kontrol et."
+      },
+      "signals": {
+        "tag": "3.8-slim",
+        "digest": "sha256:1d52838af602b4b5a831beb13a0e4d073280665ea7be7f69ce2382f29c5a613f",
+        "lastUpdated": "2024-09-28T12:09:21.16994Z",
+        "isFinal": true,
+        "eol": "2024-10-07",
+        "cycle": "3.8",
+        "suggestedTag": "3.15-slim",
+        "suggestedTagVerified": true,
+        "ageDays": 800
+      },
+      "suppressed": {
+        "reason": "İşçi servisi Q2'de kaldırılacak, geçiş planı #142",
+        "expires": "2027-06-30",
+        "matchedBy": "image"
+      }
+    }
+  ],
+  "notes": [
+    "Docker Hub dışındaki registry atlandı: gcr.io/distroless/static-debian12"
+  ]
+}

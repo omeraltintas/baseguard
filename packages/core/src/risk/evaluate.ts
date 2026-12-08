@@ -54,7 +54,7 @@ function findCycle(cycles: EolCycle[], tag: string): EolCycle | null {
 
   const major = cycle.split(".")[0] as string;
   const sameMajor = cycles
-    .filter((row) => row.cycle === major)
+    .filter((row) => row.cycle === major || row.cycle.startsWith(`${major}.`))
     .sort((a, b) => compareCycles(b.cycle, a.cycle));
   return sameMajor[0] ?? null;
 }

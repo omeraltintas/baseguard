@@ -72,6 +72,33 @@ test("EOL bilgisi olmayan ürün sessizce atlanmaz, not düşülür", async () =
   assert.ok(notes.some((note) => note.includes("Docker Hub dışındaki registry atlandı")));
 });
 
+test("major-only tag, minor döngülerle eşleşir (redis:5 → 5.0)", async () => {
+  const report = parseDockerfile("FROM redis:5-alpine\n");
+  const { findings } = await evaluateDockerfile(
+    report,
+    fakeSources({
+      tags: {
+        "library/redis:5-alpine": {
+          exists: true,
+          digest: "sha256:r5",
+          lastUpdated: "2025-12-01T00:00:00.000Z",
+          tags: ["5-alpine", "7-alpine"],
+        },
+      },
+      cycles: {
+        redis: [
+          { cycle: "5.0", eol: "2021-04-30", latest: "5.0.14" },
+          { cycle: "7.4", eol: false, latest: "7.4.1" },
+        ],
+      },
+    }),
+    NOW,
+  );
+
+  assert.equal(findings[0]?.risk, "high");
+  assert.ok(findings[0]?.reasons[0]?.includes("5.0"));
+});
+
 test("eski imaj yaş nedeniyle orta risk alır", async () => {
   const report = parseDockerfile("FROM node:22-alpine\n");
   const { findings } = await evaluateDockerfile(

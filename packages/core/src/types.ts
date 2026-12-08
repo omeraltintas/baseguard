@@ -97,6 +97,7 @@ export interface ScanSummary {
 }
 
 export interface ScanResult {
+  /** Path as the user supplied it, not an absolute path. */
   root: string;
   scannedAt: string;
   summary: ScanSummary;
