@@ -2,6 +2,8 @@
 
 **Hangi container imajı gerçekten riskli?** BaseGuard, bir repodaki Docker imajlarını tarar; destek dışı kalmış (EOL) base imajları, silinmiş tag'leri ve yıllardır güncellenmemiş imajları bulur. Cevabı "300 satır CVE" olarak değil, **gerekçeli ve düzeltme öneren** birkaç satır olarak verir.
 
+**Canlı demo:** [omeraltintas.github.io/baseguard](https://omeraltintas.github.io/baseguard/)
+
 ```
 HIGH      nginx:1.21-alpine   Dockerfile:12 (final)  nginx 1.21 desteği 2022-06-21 tarihinde bitti (1631 gün önce).
           ↳ düzeltme: nginx:1.31-alpine
@@ -46,6 +48,8 @@ Dashboard:
 pnpm web:dev      # http://localhost:3000
 pnpm web:build    # apps/web/out (statik export)
 ```
+
+Her `main` push'unda `.github/workflows/pages.yml` statik çıktıyı GitHub Pages'e deploy eder.
 
 ![BaseGuard dashboard](docs/dashboard.png)
 
@@ -155,7 +159,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OWNER/baseguard@main
+      - uses: omeraltintas/baseguard@main
         with:
           path: .
           fail-on: high
