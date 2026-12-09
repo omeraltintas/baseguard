@@ -1,6 +1,19 @@
-import type { Finding, RiskLevel, ScanResult } from "@baseguard/core";
+import type { DiffStatus, Finding, RiskLevel, ScanResult } from "@baseguard/core";
 
 export const RISK_ORDER: RiskLevel[] = ["critical", "high", "medium", "low", "info"];
+
+export const DIFF_LABEL: Record<DiffStatus, string> = {
+  new: "Yeni",
+  worsened: "Kötüleşen",
+  improved: "İyileşen",
+  unchanged: "Aynı",
+};
+
+export const DIFF_ORDER: DiffStatus[] = ["new", "worsened", "improved", "unchanged"];
+
+export function diffStatusFor(scan: ScanResult, finding: Finding): DiffStatus | undefined {
+  return scan.baseline?.statuses[finding.id];
+}
 
 export const RISK_LABEL: Record<RiskLevel, string> = {
   critical: "Kritik",
@@ -78,6 +91,26 @@ export function signalNumber(finding: Finding, key: string): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isBaseline(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!isRecord(value)) return false;
+  if (typeof value.baselineScannedAt !== "string") return false;
+  if (!isRecord(value.statuses)) return false;
+  if (!Array.isArray(value.resolved)) return false;
+  if (!isRecord(value.summary)) return false;
+  return Object.values(value.statuses).every(
+    (status) =>
+      status === "new" ||
+      status === "worsened" ||
+      status === "improved" ||
+      status === "unchanged",
+  );
+}
+
 export function isScanResult(value: unknown): value is ScanResult {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
@@ -87,7 +120,8 @@ export function isScanResult(value: unknown): value is ScanResult {
     candidate.summary !== null &&
     Array.isArray(candidate.findings) &&
     Array.isArray(candidate.notes) &&
-    typeof candidate.root === "string"
+    typeof candidate.root === "string" &&
+    isBaseline(candidate.baseline)
   );
 }
 

@@ -5,6 +5,9 @@ import { useMemo, useRef, useState } from "react";
 import type { DragEvent } from "react";
 import {
   activeFindings,
+  DIFF_LABEL,
+  DIFF_ORDER,
+  diffStatusFor,
   eolEntries,
   formatDate,
   formatDateTime,
@@ -64,6 +67,7 @@ export function Dashboard({ initial }: { initial: ScanResult }) {
 
   const active = activeFindings(scan);
   const suppressed = suppressedFindings(scan);
+  const baseline = scan.baseline;
   const isDemo = scan === initial;
 
   const visible = useMemo(() => {
@@ -144,7 +148,7 @@ export function Dashboard({ initial }: { initial: ScanResult }) {
               Demo verisine dön
             </button>
           ) : null}
-          <span className="badge">v0.1 · statik demo</span>
+          <span className="badge">v0.2 · statik demo</span>
           <button type="button" className="primary" onClick={() => fileInput.current?.click()}>
             JSON yükle
           </button>
@@ -244,6 +248,7 @@ export function Dashboard({ initial }: { initial: ScanResult }) {
                 <FindingCard
                   key={finding.id}
                   finding={finding}
+                  status={diffStatusFor(scan, finding)}
                   open={openId === finding.id}
                   onToggle={() =>
                     setOpenId((current) => (current === finding.id ? null : finding.id))
@@ -255,6 +260,45 @@ export function Dashboard({ initial }: { initial: ScanResult }) {
         </main>
 
         <aside className="sidebar">
+          {baseline ? (
+            <section className="panel">
+              <div className="panel-head">
+                <h2>Baseline karşılaştırması</h2>
+                <span>{formatDate(baseline.baselineScannedAt)}</span>
+              </div>
+              <div className="diff-summary">
+                {DIFF_ORDER.map((status) => (
+                  <div className={`diff-cell diff-cell-${status}`} key={status}>
+                    <span>{DIFF_LABEL[status]}</span>
+                    <strong>{baseline.summary[status]}</strong>
+                  </div>
+                ))}
+                <div className="diff-cell diff-cell-resolved">
+                  <span>Çözülen</span>
+                  <strong>{baseline.summary.resolved}</strong>
+                </div>
+                {baseline.summary.suppressed > 0 ? (
+                  <div className="diff-cell diff-cell-suppressed">
+                    <span>Bastırılan</span>
+                    <strong>{baseline.summary.suppressed}</strong>
+                  </div>
+                ) : null}
+              </div>
+              {baseline.resolved.length > 0 ? (
+                <ul className="resolved-list">
+                  {baseline.resolved.map((finding) => (
+                    <li key={finding.id}>
+                      <strong>{finding.image ?? finding.title}</strong>
+                      <span>
+                        {finding.target.file}:{finding.target.line}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          ) : null}
+
           <RiskDonut byRisk={scan.summary.byRisk} />
           <EolTimeline entries={eol} />
 
@@ -295,7 +339,7 @@ export function Dashboard({ initial }: { initial: ScanResult }) {
       </div>
 
       <footer className="footer">
-        <span>BaseGuard v0.1</span>
+        <span>BaseGuard v0.2</span>
         <span>
           Kendi raporunu görmek için <code>baseguard scan . --out rapor.json</code> çalıştır,
           dosyayı bu sayfaya bırak.

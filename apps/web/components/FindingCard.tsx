@@ -1,5 +1,5 @@
-import type { Finding } from "@baseguard/core";
-import { formatDate, RISK_LABEL } from "../lib/scan";
+import type { DiffStatus, Finding } from "@baseguard/core";
+import { DIFF_LABEL, formatDate, RISK_LABEL } from "../lib/scan";
 
 const SIGNAL_LABELS: Record<string, string> = {
   tag: "Tag",
@@ -34,9 +34,10 @@ interface FindingCardProps {
   finding: Finding;
   open: boolean;
   onToggle: () => void;
+  status?: DiffStatus;
 }
 
-export function FindingCard({ finding, open, onToggle }: FindingCardProps) {
+export function FindingCard({ finding, open, onToggle, status }: FindingCardProps) {
   return (
     <article className={`finding accent-${finding.risk} ${open ? "open" : ""}`}>
       <button
@@ -45,7 +46,10 @@ export function FindingCard({ finding, open, onToggle }: FindingCardProps) {
         onClick={onToggle}
         aria-expanded={open}
       >
-        <span className={`pill risk-${finding.risk}`}>{RISK_LABEL[finding.risk]}</span>
+        <span className="finding-badges">
+          <span className={`pill risk-${finding.risk}`}>{RISK_LABEL[finding.risk]}</span>
+          {status ? <span className={`diff diff-${status}`}>{DIFF_LABEL[status]}</span> : null}
+        </span>
         <span className="finding-title">
           <strong>{finding.image ?? finding.title}</strong>
           <span className="finding-loc">

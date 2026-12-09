@@ -580,7 +580,15 @@ button {
   font-size: 12.5px;
 }
 
-.pill {
+.finding-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.pill,
+.diff {
   display: inline-grid;
   place-items: center;
   padding: 4px 8px;
@@ -590,6 +598,116 @@ button {
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.diff {
+  padding: 3px 7px;
+}
+
+.diff-new {
+  color: var(--accent-2);
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.diff-worsened {
+  color: var(--critical);
+  background: rgba(255, 92, 92, 0.12);
+  border-color: rgba(255, 92, 92, 0.35);
+}
+
+.diff-improved {
+  color: var(--accent);
+  background: rgba(110, 231, 183, 0.1);
+  border-color: rgba(110, 231, 183, 0.32);
+}
+
+.diff-unchanged {
+  color: var(--faint);
+  border-color: var(--border-strong);
+}
+
+.diff-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.diff-cell {
+  display: grid;
+  gap: 1px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.diff-cell span {
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.diff-cell strong {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.diff-cell-new strong {
+  color: var(--accent-2);
+}
+
+.diff-cell-worsened strong {
+  color: var(--critical);
+}
+
+.diff-cell-improved strong,
+.diff-cell-resolved strong {
+  color: var(--accent);
+}
+
+.diff-cell-suppressed strong {
+  color: var(--medium);
+}
+
+.diff-cell-unchanged strong {
+  color: var(--muted);
+}
+
+.resolved-list {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.resolved-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.resolved-list strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.resolved-list span {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   white-space: nowrap;
 }
 
