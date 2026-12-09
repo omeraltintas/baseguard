@@ -96,6 +96,26 @@ export interface ScanSummary {
   byRisk: Record<RiskLevel, number>;
 }
 
+export type DiffStatus = "new" | "worsened" | "improved" | "unchanged";
+
+export interface BaselineDiff {
+  baselineScannedAt: string;
+  baselineRoot: string;
+  /** Status for every active finding in the current scan, keyed by finding id. */
+  statuses: Record<string, DiffStatus>;
+  /** Findings that were active in the baseline but no longer gate this scan. */
+  resolved: Finding[];
+  summary: {
+    new: number;
+    worsened: number;
+    improved: number;
+    unchanged: number;
+    resolved: number;
+    /** Previously active findings that are now hidden by policy. */
+    suppressed: number;
+  };
+}
+
 export interface ScanResult {
   /** Path as the user supplied it, not an absolute path. */
   root: string;
@@ -103,6 +123,8 @@ export interface ScanResult {
   summary: ScanSummary;
   findings: Finding[];
   notes: string[];
+  /** Present only when the scan was compared against a previous report. */
+  baseline?: BaselineDiff;
 }
 
 export function downgrade(risk: RiskLevel): RiskLevel {

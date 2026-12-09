@@ -19,6 +19,14 @@ inputs:
     description: "Where to write the SARIF report, relative to the repository root."
     required: false
     default: "baseguard.sarif"
+  baseline:
+    description: "Path to a previous BaseGuard JSON report. When set, only new or worsened findings fail the job."
+    required: false
+    default: ""
+  fail-on-new:
+    description: "Risk level for new/worsened findings in baseline mode: info | low | medium | high | critical. Defaults to fail-on."
+    required: false
+    default: ""
 
 outputs:
   sarif:
@@ -42,10 +50,22 @@ runs:
         INPUT_PATH: ${{ inputs.path }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_SARIF: ${{ inputs.sarif-file }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_FAIL_ON_NEW: ${{ inputs.fail-on-new }}
       run: |
         cd "${{ github.action_path }}"
         SARIF_PATH="$GITHUB_WORKSPACE/$INPUT_SARIF"
         echo "sarif=$SARIF_PATH" >> "$GITHUB_OUTPUT"
+
+        ARGS=()
+        if [ -n "$INPUT_BASELINE" ]; then
+          ARGS+=(--baseline "$GITHUB_WORKSPACE/$INPUT_BASELINE")
+        fi
+        if [ -n "$INPUT_FAIL_ON_NEW" ]; then
+          ARGS+=(--fail-on-new "$INPUT_FAIL_ON_NEW")
+        fi
+
         pnpm exec tsx apps/cli/src/index.ts scan "$GITHUB_WORKSPACE/$INPUT_PATH" \
           --fail-on "$INPUT_FAIL_ON" \
+          "${ARGS[@]}" \
           --sarif "$SARIF_PATH"

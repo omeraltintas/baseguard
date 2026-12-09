@@ -38,8 +38,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Scan examples
-        run: pnpm baseguard scan examples/acme-api --fail-on critical --sarif baseguard.sarif
+      - name: Create baseline
+        run: pnpm baseguard scan examples/acme-api --out baseguard-baseline.json --fail-on critical
+      - name: Scan against baseline
+        run: pnpm baseguard scan examples/acme-api --baseline baseguard-baseline.json --fail-on-new high --sarif baseguard.sarif
       - name: Upload SARIF
         if: always()
         uses: github/codeql-action/upload-sarif@v4

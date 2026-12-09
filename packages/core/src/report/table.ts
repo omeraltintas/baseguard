@@ -1,4 +1,4 @@
-import type { ScanResult } from "../types.ts";
+import type { DiffStatus, ScanResult } from "../types.ts";
 
 const RESET = "\x1b[0m";
 const BOLD = "\x1b[1m";
@@ -26,6 +26,20 @@ function truncate(value: string, width: number): string {
   return value.length > width ? `${value.slice(0, Math.max(0, width - 1))}…` : value;
 }
 
+const DIFF_LABEL: Record<DiffStatus, string> = {
+  new: "YENİ",
+  worsened: "KÖTÜ",
+  improved: "İYİ",
+  unchanged: "AYNI",
+};
+
+const DIFF_COLOR: Record<DiffStatus, string> = {
+  new: "\x1b[36m",
+  worsened: "\x1b[31m",
+  improved: "\x1b[32m",
+  unchanged: "\x1b[90m",
+};
+
 export interface TableOptions {
   color: boolean;
 }
@@ -46,11 +60,26 @@ export function formatTable(result: ScanResult, options: TableOptions): string {
     `${summary.dockerfiles} Dockerfile · ${summary.images} imaj · ${summary.findings} bulgu` +
       (summary.suppressed > 0 ? ` · ${summary.suppressed} bastırıldı` : ""),
   );
+
+  if (result.baseline) {
+    const diff = result.baseline.summary;
+    lines.push(
+      paint(
+        `Baseline ${result.baseline.baselineScannedAt.slice(0, 10)} · yeni ${diff.new} · ` +
+          `kötüleşen ${diff.worsened} · iyileşen ${diff.improved} · ` +
+          `çözülen ${diff.resolved} · değişmeyen ${diff.unchanged}` +
+          (diff.suppressed > 0 ? ` · bastırılan ${diff.suppressed}` : ""),
+        DIM,
+        options.color,
+      ),
+    );
+  }
   lines.push("");
 
   if (active.length === 0) {
     lines.push(paint("Temiz. Değerlendirilen imajlarda eşik üstü risk yok.", "\x1b[32m", options.color));
   } else {
+    const statusWidth = result.baseline ? 6 : 0;
     const widths = {
       risk: 8,
       image: Math.min(34, Math.max(18, ...active.map((finding) => (finding.image ?? "-").length))),
@@ -58,13 +87,21 @@ export function formatTable(result: ScanResult, options: TableOptions): string {
     };
 
     lines.push(
-      `${pad("RISK", widths.risk)}  ${pad("IMAGE", widths.image)}  ${pad(
-        "WHERE",
-        widths.where,
-      )}  WHY`,
+      `${result.baseline ? `${pad("DURUM", statusWidth)}  ` : ""}${pad("RISK", widths.risk)}  ${pad(
+        "IMAGE",
+        widths.image,
+      )}  ${pad("WHERE", widths.where)}  WHY`,
     );
 
     for (const finding of active) {
+      const status = result.baseline?.statuses[finding.id];
+      const statusText =
+        status && result.baseline
+          ? pad(DIFF_LABEL[status], statusWidth)
+          : "";
+      const statusCell = status
+        ? paint(statusText, DIFF_COLOR[status], options.color)
+        : statusText;
       const riskText = paint(
         pad(finding.risk.toUpperCase(), widths.risk),
         RISK_COLORS[finding.risk] ?? "",
@@ -73,10 +110,12 @@ export function formatTable(result: ScanResult, options: TableOptions): string {
       const image = pad(finding.image ?? "-", widths.image);
       const where = pad(locationOf(finding), widths.where);
       const why = truncate(finding.reasons[0] ?? finding.title, 80);
-      lines.push(`${riskText}  ${image}  ${where}  ${why}`);
+      const prefix = result.baseline ? `${statusCell}  ` : "";
+      lines.push(`${prefix}${riskText}  ${image}  ${where}  ${why}`);
       if (finding.fix) {
+        const indent = (result.baseline ? statusWidth + 2 : 0) + widths.risk + 2;
         lines.push(
-          `${" ".repeat(widths.risk + 2)}${paint(`↳ düzeltme: ${finding.fix.to}`, DIM, options.color)}`,
+          `${" ".repeat(indent)}${paint(`↳ düzeltme: ${finding.fix.to}`, DIM, options.color)}`,
         );
       }
     }

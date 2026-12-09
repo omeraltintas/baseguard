@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
+import { compareToBaseline } from "./baseline.ts";
 import { discoverDockerfiles, parseDockerfile } from "./discovery/dockerfile.ts";
 import { applyPolicy, DEFAULT_POLICY, type Policy } from "./policy.ts";
 import { evaluateDockerfile } from "./risk/evaluate.ts";
@@ -13,6 +14,7 @@ export interface ScanOptions {
   sources?: Sources;
   policy?: Policy;
   now?: Date;
+  baseline?: ScanResult;
 }
 
 function emptyByRisk(): Record<RiskLevel, number> {
@@ -78,7 +80,7 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     byRisk,
   };
 
-  return {
+  const result: ScanResult = {
     // Keep the caller's path so JSON reports stay portable across machines.
     root: options.root,
     scannedAt: now.toISOString(),
@@ -86,6 +88,8 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     findings,
     notes: [...notes].sort(),
   };
+
+  return options.baseline ? compareToBaseline(result, options.baseline) : result;
 }
 
 export function riskLevels(): readonly RiskLevel[] {

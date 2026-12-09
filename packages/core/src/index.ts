@@ -1,4 +1,5 @@
 export * from "./types.ts";
+export * from "./baseline.ts";
 export * from "./scan.ts";
 export * from "./policy.ts";
 export * from "./discovery/dockerfile.ts";

@@ -3,8 +3,10 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
+  BaselineError,
+  failingFindings,
   formatTable,
-  meetsThreshold,
+  parseBaselineJson,
   parsePolicy,
   PolicyError,
   RISK_LEVELS,
@@ -15,7 +17,7 @@ import {
   type ScanResult,
 } from "@baseguard/core";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const HELP = `BaseGuard ${VERSION}
 
@@ -26,7 +28,9 @@ Seçenekler:
   --json               Sonucu JSON olarak yazdır (tablo yerine)
   --out <dosya>        JSON raporunu dosyaya yaz (dashboard için)
   --sarif <dosya>      SARIF 2.1.0 çıktısı yaz (GitHub Code Scanning)
+  --baseline <dosya>   Önceki JSON raporu; yeni/çözülen bulguları karşılaştır
   --fail-on <seviye>   CI eşiği: info | low | medium | high | critical
+  --fail-on-new <seviye> Baseline varken yalnızca yeni/kötüleşen bulgu eşiği
   --policy <dosya>     Politika dosyası (varsayılan: .baseguard.yaml)
   --no-color           Renkleri kapat
   -h, --help           Yardım
@@ -35,6 +39,8 @@ Seçenekler:
 Örnekler:
   baseguard scan .
   baseguard scan examples --fail-on high
+  baseguard scan . --baseline previous.json --fail-on high
+  baseguard scan . --baseline previous.json --fail-on-new high
   baseguard scan . --out report.json --json
   baseguard scan . --sarif baseguard.sarif --json
 
@@ -60,14 +66,26 @@ async function loadPolicy(path: string | undefined, root: string): Promise<Polic
   return undefined;
 }
 
-function parseRisk(value: string | undefined): RiskLevel | undefined {
+function parseRisk(value: string | undefined, flag = "--fail-on"): RiskLevel | undefined {
   if (value === undefined) return undefined;
   if (!(RISK_LEVELS as readonly string[]).includes(value)) {
     throw new PolicyError(
-      `--fail-on geçersiz: ${value}. Beklenen: ${RISK_LEVELS.join(" | ")}`,
+      `${flag} geçersiz: ${value}. Beklenen: ${RISK_LEVELS.join(" | ")}`,
     );
   }
   return value as RiskLevel;
+}
+
+async function loadBaseline(path: string): Promise<ScanResult> {
+  const baselinePath = resolve(path);
+  try {
+    return parseBaselineJson(await readFile(baselinePath, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new BaselineError(`Baseline bulunamadı: ${baselinePath}`);
+    }
+    throw error;
+  }
 }
 
 async function main(): Promise<number> {
@@ -77,7 +95,9 @@ async function main(): Promise<number> {
       json: { type: "boolean", default: false },
       out: { type: "string" },
       sarif: { type: "string" },
+      baseline: { type: "string" },
       "fail-on": { type: "string" },
+      "fail-on-new": { type: "string" },
       policy: { type: "string" },
       "no-color": { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
@@ -104,10 +124,18 @@ async function main(): Promise<number> {
   const root = resolve(target);
   const policy = await loadPolicy(values.policy, root);
   const failOn = parseRisk(values["fail-on"]) ?? policy?.failOn ?? "high";
+  const failOnNew = parseRisk(values["fail-on-new"], "--fail-on-new");
+
+  if (failOnNew && !values.baseline) {
+    throw new PolicyError("--fail-on-new yalnızca --baseline ile kullanılabilir.");
+  }
+
+  const baseline = values.baseline ? await loadBaseline(values.baseline) : undefined;
 
   const result = await scan({
     root: target,
     ...(policy ? { policy } : {}),
+    ...(baseline ? { baseline } : {}),
   });
 
   const color = !values["no-color"] && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
@@ -135,21 +163,32 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  return gate(result, failOn);
+  return gate(result, failOn, failOnNew);
 }
 
-function gate(result: ScanResult, failOn: RiskLevel): number {
-  const active = result.findings.filter((finding) => !finding.suppressed);
-  const failing = active.filter((finding) => meetsThreshold(finding.risk, failOn));
+function gate(result: ScanResult, failOn: RiskLevel, failOnNew?: RiskLevel): number {
+  const baselineMode = Boolean(result.baseline);
+  const threshold = baselineMode ? (failOnNew ?? failOn) : failOn;
+  const failing = failingFindings(result, threshold, { onlyNew: baselineMode });
 
   if (failing.length > 0) {
     process.stderr.write(
-      `\nKapı kapalı: ${failing.length} bulgu fail_on=${failOn} eşiğini aşıyor.\n`,
+      baselineMode
+        ? `\nKapı kapalı: ${failing.length} yeni/kötüleşen bulgu ${threshold} eşiğini aşıyor.\n`
+        : `\nKapı kapalı: ${failing.length} bulgu fail_on=${failOn} eşiğini aşıyor.\n`,
     );
     return 1;
   }
 
-  process.stderr.write(`\nKapı açık: fail_on=${failOn} eşiğini aşan bulgu yok.\n`);
+  if (baselineMode) {
+    const existing = result.baseline?.summary.unchanged ?? 0;
+    process.stderr.write(
+      `\nKapı açık: yeni/kötüleşen bulgu yok (eşik ${threshold}). ` +
+        `${existing} mevcut bulgu baseline ile izleniyor.\n`,
+    );
+  } else {
+    process.stderr.write(`\nKapı açık: fail_on=${failOn} eşiğini aşan bulgu yok.\n`);
+  }
   return 0;
 }
 
@@ -160,6 +199,8 @@ main()
   .catch((error: unknown) => {
     if (error instanceof PolicyError) {
       process.stderr.write(`Politika hatası: ${error.message}\n`);
+    } else if (error instanceof BaselineError) {
+      process.stderr.write(`Baseline hatası: ${error.message}\n`);
     } else {
       process.stderr.write(`Hata: ${(error as Error).message}\n`);
     }

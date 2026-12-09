@@ -17,7 +17,7 @@ function levelFor(risk: RiskLevel): "error" | "warning" | "note" {
  * SARIF is the interface to GitHub code scanning. Emitting it turns a CLI
  * into a product that shows up in the Security tab with zero extra UI work.
  */
-export function toSarif(result: ScanResult, version = "0.1.0"): Record<string, unknown> {
+export function toSarif(result: ScanResult, version = "0.2.0"): Record<string, unknown> {
   const kinds = [...new Set(result.findings.map((finding) => finding.kind))];
 
   return {
@@ -37,6 +37,16 @@ export function toSarif(result: ScanResult, version = "0.1.0"): Record<string, u
             })),
           },
         },
+        ...(result.baseline
+          ? {
+              properties: {
+                baseguardBaseline: {
+                  scannedAt: result.baseline.baselineScannedAt,
+                  root: result.baseline.baselineRoot,
+                },
+              },
+            }
+          : {}),
         results: result.findings.map((finding) => ({
           ruleId: finding.kind,
           level: levelFor(finding.risk),
@@ -52,6 +62,9 @@ export function toSarif(result: ScanResult, version = "0.1.0"): Record<string, u
             },
           ],
           partialFingerprints: { "baseguardFinding/v1": finding.id },
+          ...(result.baseline?.statuses[finding.id]
+            ? { properties: { baseguardDiff: result.baseline.statuses[finding.id] } }
+            : {}),
           ...(finding.suppressed
             ? {
                 suppressions: [
