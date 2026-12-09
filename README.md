@@ -23,16 +23,17 @@ BaseGuard üç soruyu yanıtlar:
 2. Kullandığım tag gerçekten var mı, ne kadar eski?
 3. Destek bitmişse hangi sürüme geçmeliyim?
 
-## Özellikler (v0.1)
+## Özellikler (v0.2)
 
 - Çok aşamalı Dockerfile'ları, `ARG` değişkenlerini, `--platform` ve `AS` alias'larını doğru okur.
 - Docker Hub'dan tag'in gerçekten var olup olmadığını ve son güncellenme tarihini çeker.
 - [endoflife.date](https://endoflife.date) üzerinden sürümün destek durumunu ve önerilen hedef sürümü bulur.
 - Build aşamasındaki imajları runtime imajlarından ayırır; riski buna göre bir kademe düşürür.
 - `.baseguard.yaml` ile eşik ve **son kullanma tarihli** istisna yönetimi.
+- **Baseline/diff modu:** mevcut borcu görünür tutar, yalnızca yeni veya kötüleşen risklerde CI kapısını kapatır.
 - Çıktı: tablo, JSON, SARIF 2.1.0 (GitHub Code Scanning).
-- CI kapısı: `--fail-on high` ile pipeline'ı kırar.
-- Statik dashboard: risk dağılımı, bulgu kartları, destek bitişleri ve JSON yükleme.
+- CI kapısı: `--fail-on high` ile pipeline'ı kırar; `--fail-on-new high` yalnızca regresyonları yakalar.
+- Statik dashboard: risk dağılımı, bulgu kartları, destek bitişleri, baseline rozetleri ve JSON yükleme.
 - Ağ ve zaman enjekte edilebilir olduğu için testler tamamen deterministik.
 
 ## Hızlı başlangıç
@@ -62,7 +63,7 @@ pnpm baseguard scan . --out rapor.json
 Gerçek API'lere çıkmadan çalıştırmak için testlere bakın:
 
 ```bash
-pnpm test        # 25 test, ağ erişimi yok
+pnpm test        # 31 test, ağ erişimi yok
 pnpm typecheck   # tsc --noEmit
 pnpm build       # apps/cli/dist/index.cjs (tek dosya CLI)
 ```
@@ -72,6 +73,7 @@ Tek dosya CLI:
 ```bash
 node apps/cli/dist/index.cjs scan . --fail-on high
 node apps/cli/dist/index.cjs scan . --json
+node apps/cli/dist/index.cjs scan . --baseline previous.json --fail-on-new high
 node apps/cli/dist/index.cjs scan . --sarif baseguard.sarif
 ```
 
@@ -87,6 +89,25 @@ ignore:
 ```
 
 Süresi geçen bir istisna sessizce kaybolmaz: yeni bir `policy` bulgusu olarak geri döner. Böylece "sonsuza kadar sustur" alışkanlığı engellenir.
+
+### Baseline: kontrollü benimseme
+
+Eski bir repoda ilk tarama onlarca bulgu döndürebilir. Hepsini düzeltmeden CI'ı açmak aracın kapatılmasına yol açar. Baseline modu mevcut borcu görünür tutar, ama yalnızca **yeni veya kötüleşen** risklerde kapıyı kapatır:
+
+```bash
+# İlk çalıştırma: mevcut durumu dondur
+baseguard scan . --out baseguard-baseline.json --fail-on critical
+
+# Sonraki taramalar: yalnızca regresyonları geçit yap
+baseguard scan . --baseline baseguard-baseline.json --fail-on-new high
+```
+
+```text
+Baseline 2026-12-09 · yeni 1 · kötüleşen 0 · iyileşen 0 · çözülen 2 · değişmeyen 4 · bastırılan 1
+YENİ  HIGH  node:14-alpine  analytics/Dockerfile:1 (final)  node 14 desteği 2023-04-30 tarihinde bitti.
+```
+
+Bulgular satır numarasıyla değil sabit kimlikle eşleştirilir; Dockerfile içinde satırlar kaydığında baseline bozulmaz. Politika ile bastırılan bulgu "çözüldü" sayılmaz, ayrı raporlanır. Ayrıntılar ve CI artefakt akışı: [`docs/baseline.md`](docs/baseline.md).
 
 ## Nasıl çalışır
 
@@ -180,9 +201,10 @@ jobs:
 ## Yol haritası
 
 - [x] **v0.1** CLI: Dockerfile parse, Docker Hub + EOL, risk modeli, politika, JSON/SARIF
-- [ ] **v0.2** GitHub Action: PR'larda SARIF yorumu, KEV/EPSS ile CVE önceliklendirme, `package-lock.json` taraması
-- [ ] **v0.3** Düzeltme PR'ı: base imaj bump + idempotent branch/PR yönetimi
-- [x] **v0.4** Dashboard: statik demo, risk dağılımı, destek bitişleri, JSON yükleme
+- [x] **v0.2** Baseline/diff: yeni, kötüleşen, iyileşen, çözülen ve bastırılan ayrımı; yalnızca regresyon kapısı
+- [ ] **v0.3** GitHub Action: PR'larda SARIF yorumu, KEV/EPSS ile CVE önceliklendirme, `package-lock.json` taraması
+- [ ] **v0.4** Düzeltme PR'ı: base imaj bump + idempotent branch/PR yönetimi
+- [x] **v0.5** Dashboard: statik demo, risk dağılımı, destek bitişleri, baseline rozetleri, JSON yükleme
 - [ ] **v1.0** Terraform + K8s deploy, Prometheus/Grafana, public status page
 
 ## Repo yapısı
@@ -194,7 +216,7 @@ baseguard/
 │  └─ test/                # node:test, ağ erişimi yok
 ├─ apps/cli/               # ince CLI kabuğu + tek dosya build
 ├─ apps/web/               # Next.js statik dashboard (demo + JSON yükleme)
-├─ docs/                   # dashboard görüntüsü + gerçek dünya tarama çıktıları
+├─ docs/                   # dashboard görüntüsü, baseline rehberi, gerçek tarama çıktıları
 ├─ examples/acme-api/      # gerçek API'lerle çalışan örnek senaryo
 ├─ action.yml              # composite GitHub Action
 └─ .github/workflows/ci.yml
